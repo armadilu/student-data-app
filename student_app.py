@@ -46,13 +46,21 @@ def calculate_average(df):
     return df
 
 
+# ---------- FR4: decide Pass or Fail (feature branch) ----------
+def check_pass_fail(df, pass_mark=PASS_MARK):
+    """Add a 'result' column: Pass if average >= pass_mark, else Fail."""
+    df["result"] = df["average"].apply(lambda avg: "Pass" if avg >= pass_mark else "Fail")
+    return df
+
+
 # ---------- main program (temporary, menu added later) ----------
 def main():
     df = load_data()
     if df is None:
         return
     df = calculate_average(df)
-    display_students(df[["student_id", "name", "average"]])
+    df = check_pass_fail(df)
+    display_students(df[["student_id", "name", "average", "result"]])
 
 
 if __name__ == "__main__":
