@@ -46,13 +46,63 @@ def calculate_average(df):
     return df
 
 
-# ---------- main program (temporary, menu added later) ----------
+# ---------- FR4: decide Pass or Fail (feature branch) ----------
+def check_pass_fail(df, pass_mark=PASS_MARK):
+    """Add a 'result' column: Pass if average >= pass_mark, else Fail."""
+    df["result"] = df["average"].apply(lambda avg: "Pass" if avg >= pass_mark else "Fail")
+    return df
+
+
+# ---------- FR5: display a summary (feature branch) ----------
+def show_summary(df):
+    """Print a short summary of class performance."""
+    passed = (df["result"] == "Pass").sum()
+    failed = (df["result"] == "Fail").sum()
+    top = df.loc[df["average"].idxmax()]
+    low = df.loc[df["average"].idxmin()]
+
+    print("========== CLASS SUMMARY ==========")
+    print(f"Total students      : {len(df)}")
+    print(f"Passed              : {passed}")
+    print(f"Failed              : {failed}")
+    print(f"Pass rate           : {passed / len(df) * 100:.1f}%")
+    print(f"Class average       : {df['average'].mean():.2f}")
+    print(f"Highest average     : {top['name']} ({top['average']})")
+    print(f"Lowest average      : {low['name']} ({low['average']})")
+    print("Subject averages    :")
+    for subject in SUBJECTS:
+        print(f"   {subject:<10}: {df[subject].mean():.2f}")
+    print("===================================")
+
+
+# ---------- main program ----------
 def main():
     df = load_data()
     if df is None:
         return
+
     df = calculate_average(df)
-    display_students(df[["student_id", "name", "average"]])
+    df = check_pass_fail(df)
+
+    while True:
+        print("\n--- STUDENT DATA APPLICATION ---")
+        print("1. Display all students")
+        print("2. Show averages and results")
+        print("3. Show class summary")
+        print("4. Exit")
+        choice = input("Choose an option (1-4): ").strip()
+
+        if choice == "1":
+            display_students(df[["student_id", "name", "course"] + SUBJECTS])
+        elif choice == "2":
+            display_students(df[["student_id", "name", "average", "result"]])
+        elif choice == "3":
+            show_summary(df)
+        elif choice == "4":
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid choice, please enter a number from 1 to 4.")
 
 
 if __name__ == "__main__":
