@@ -33,12 +33,26 @@ def load_data(path=DATA_FILE):
     return df
 
 
+# ---------- FR2: display student information ----------
+def display_students(df):
+    """Print every student and their marks."""
+    print(df.to_string(index=False))
+
+
+# ---------- FR3: calculate the average mark ----------
+def calculate_average(df):
+    """Add an 'average' column (mean of the subjects, blanks ignored)."""
+    df["average"] = df[SUBJECTS].mean(axis=1).round(2)
+    return df
+
+
 # ---------- main program (temporary, menu added later) ----------
 def main():
     df = load_data()
     if df is None:
         return
-    print(df.head())
+    df = calculate_average(df)
+    display_students(df[["student_id", "name", "average"]])
 
 
 if __name__ == "__main__":
